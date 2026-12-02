@@ -4,6 +4,10 @@
 
 An unofficial Applio fork for training and running Retrieval-based Voice Conversion (RVC) models on an AMD Radeon RX 7600 under native Windows. It uses AMD TheRock PyTorch and exports an RVC v2 inference model and a FAISS index.
 
+## Help Test AMD GPU Compatibility
+
+This is an experimental alpha. Reports from other AMD GPUs and from RX 7600s on different PCs or Windows builds are welcome, including installation or training failures. Testing is optional. You can report a single step without programming knowledge or a long training run. [Submit an AMD GPU report](https://github.com/tstyr/rvc-rocm-windows/issues/new?template=gpu-compatibility.yml) · [Optional local diagnostics and quick test](docs/community-testing.md)
+
 ## Tested environment
 
 | Component | Tested configuration |

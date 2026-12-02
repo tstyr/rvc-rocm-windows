@@ -1,0 +1,184 @@
+name: AMD GPU compatibility / AMD GPUの動作報告
+description: Share a successful setup, a failure, or a partial result on Windows.
+title: "[AMD GPU] "
+labels: [gpu-compatibility, community-test]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        English and Japanese reports are welcome. Submit whichever checks you tried.
+        You can use the [optional local report and quick test](https://github.com/tstyr/rvc-rocm-windows/blob/main/docs/community-testing.md).
+
+        日本語・英語どちらでも報告できます。試した項目だけで構いません。
+        Issueは公開されます。ユーザー名、実名、メールアドレス、絶対パス、アクセストークン、学習音声やモデルは載せないでください。
+        Issues are public. Leave out usernames, names, email addresses, absolute paths, access tokens, recordings, and model files.
+  - type: input
+    id: gpu
+    attributes:
+      label: GPU model / GPU名
+      description: Example / 例 AMD Radeon RX 7600
+    validations:
+      required: true
+  - type: input
+    id: architecture
+    attributes:
+      label: GPU architecture / GPUアーキテクチャ
+      description: Optional. Example / 例 gfx1102.
+  - type: input
+    id: vram
+    attributes:
+      label: VRAM / GPUメモリ
+      description: Optional. Example / 例 8 GB or shared.
+  - type: input
+    id: cpu
+    attributes:
+      label: CPU
+  - type: input
+    id: memory
+    attributes:
+      label: System memory / システムメモリ
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version and build / バージョンとビルド
+  - type: input
+    id: driver
+    attributes:
+      label: AMD driver version / ドライバーバージョン
+  - type: input
+    id: version
+    attributes:
+      label: Project release or commit / 使用した版
+      description: Example / 例 v0.1.0-alpha.1
+  - type: input
+    id: runtime
+    attributes:
+      label: PyTorch, ROCm, HIP, and Python versions / 実行環境
+  - type: dropdown
+    id: installation
+    attributes:
+      label: Installation / インストール
+      options:
+        - Success / 成功
+        - Failed / 失敗
+        - Untested / 未検証
+      default: 2
+  - type: dropdown
+    id: diagnostics
+    attributes:
+      label: GPU diagnostics / GPU診断
+      options:
+        - Success / 成功
+        - Failed / 失敗
+        - Untested / 未検証
+      default: 2
+  - type: dropdown
+    id: preprocessing
+    attributes:
+      label: Audio preprocessing / 音声前処理
+      options:
+        - Success / 成功
+        - Failed / 失敗
+        - Untested / 未検証
+      default: 2
+  - type: dropdown
+    id: features
+    attributes:
+      label: Feature extraction / 特徴量抽出
+      options:
+        - Success / 成功
+        - Failed / 失敗
+        - Untested / 未検証
+      default: 2
+  - type: dropdown
+    id: training
+    attributes:
+      label: Training / 学習
+      options:
+        - Success / 成功
+        - Failed / 失敗
+        - Untested / 未検証
+      default: 2
+  - type: dropdown
+    id: pth
+    attributes:
+      label: PTH export / PTH生成
+      options:
+        - Success / 成功
+        - Failed / 失敗
+        - Untested / 未検証
+      default: 2
+  - type: dropdown
+    id: index
+    attributes:
+      label: INDEX export / INDEX生成
+      options:
+        - Success / 成功
+        - Failed / 失敗
+        - Untested / 未検証
+      default: 2
+  - type: dropdown
+    id: conversion
+    attributes:
+      label: Voice conversion / 音声変換
+      options:
+        - Success / 成功
+        - Failed / 失敗
+        - Untested / 未検証
+      default: 2
+  - type: dropdown
+    id: resume
+    attributes:
+      label: Checkpoint resume / 学習再開
+      options:
+        - Success / 成功
+        - Failed / 失敗
+        - Untested / 未検証
+      default: 2
+  - type: dropdown
+    id: precision
+    attributes:
+      label: Training precision / 学習精度
+      options:
+        - FP32
+        - FP16 (experimental)
+        - Unknown or untested / 不明または未検証
+      default: 2
+  - type: input
+    id: batch
+    attributes:
+      label: Batch size / バッチサイズ
+  - type: input
+    id: speed
+    attributes:
+      label: Training speed / 学習速度
+      description: Optional. Include the units, such as steps/sec.
+  - type: input
+    id: peak
+    attributes:
+      label: Peak VRAM usage / ピークVRAM使用量
+      description: Optional. Include the units and whether it is reserved or allocated memory.
+  - type: textarea
+    id: report
+    attributes:
+      label: Local community report / ローカル診断レポート
+      description: Optional. Paste the reviewed community-report.json contents only.
+      render: text
+  - type: textarea
+    id: errors
+    attributes:
+      label: Error message / エラーメッセージ
+      description: Optional. Copy the relevant text after removing personal data and paths.
+      render: text
+  - type: textarea
+    id: notes
+    attributes:
+      label: Other information / その他
+      description: Include which GPU was used for conversion, if known.
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy / 公開内容の確認
+      options:
+        - label: I removed personal information, secrets, paths, and private audio or models. / 個人情報・秘密情報・パス・非公開音声やモデルを除外しました。
+          required: true

@@ -22,4 +22,6 @@ The AMD installer obtains RMVPE, ContentVec, and the 40 kHz HiFi-GAN G/D weights
 
 The source ZIP retains the upstream UI artwork and attribution, the Syne and Lucide notices, and the inherited mute fixtures used for optional silence handling. The mute WAVs were checked for digital silence. The separate upstream evaluation recording and its features are excluded.
 
+The community smoke test adds five short WAVs generated from original sentences with eSpeak NG. The fixture documentation records their provenance and terms. [Synthetic audio fixtures](tests/fixtures/community-smoke/README.md)
+
 Applio's upstream credits include gstaff's screen recorder and blaisewf's command-line RVC project. [gradio-screen-recorder](https://huggingface.co/spaces/gstaff/gradio-screen-recorder) · [rvc-cli](https://github.com/blaisewf/rvc-cli)

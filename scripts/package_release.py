@@ -18,6 +18,9 @@ REQUIRED = {
     "assets/ui/Syne-OFL.txt", "assets/ui/LUCIDE-LICENSE.txt", ".github/workflows/ci.yml",
     "app.py", "core.py", "install-amd.ps1", "install-amd.bat",
     "start-amd.bat", "diagnose-amd.bat", "update-amd.ps1", "requirements-amd.txt",
+    "report-amd.bat", "scripts/report-amd.ps1", "scripts/smoke_amd.py",
+    "docs/community-testing.md", ".github/ISSUE_TEMPLATE/gpu-compatibility.yml",
+    "tests/fixtures/community-smoke/README.md",
     "requirements-rocm.txt", "scripts/amd-environment.ps1", "scripts/launch-amd.ps1",
     "scripts/diagnose_amd.py", "rvc/train/train.py",
     "scripts/prepare_dataset.py", "rvc/lib/tools/dataset_builder.py", "tabs/train/dataset_builder.py",
@@ -28,6 +31,7 @@ PRIVATE_DIRS = {
     ".git", ".vs", "__pycache__", "output", "dist", "node_modules",
     "assets/datasets", "rvc/models", "logs/reference", ".applio-update",
 }
+MEDIA_SUFFIXES = {".wav", ".mp3", ".flac", ".ogg", ".m4a", ".npy", ".npz"}
 RUNTIME_SUFFIXES = {
     ".pth", ".pt", ".th", ".index", ".ckpt", ".onnx", ".bin", ".safetensors", ".whl",
     ".exe", ".dll", ".zip", ".log", ".part", ".pyc", ".pem", ".key", ".pfx",
@@ -36,6 +40,10 @@ SILENCE = re.compile(
     r"logs/mute(?:_spin(?:-v2)?)?/(?:sliced_audios(?:_16k)?/mute\d*\.wav|"
     r"extracted/mute\.npy|f0(?:_voiced)?/mute\.wav\.npy)"
 )
+SMOKE_FIXTURES = {
+    "tests/fixtures/community-smoke/held-out.wav",
+    *(f"tests/fixtures/community-smoke/train/{index:02}.wav" for index in range(1, 5)),
+}
 
 
 def validate_archive(archive, prefix):
@@ -61,13 +69,18 @@ def validate_archive(archive, prefix):
                 or name.endswith(".part.json") or inner.suffix.lower() in RUNTIME_SUFFIXES
             ):
                 raise ValueError(f"Unexpected runtime file: {name}")
-            if (inner.parts[0] == "logs" or inner.suffix.lower() in {".wav", ".mp3", ".flac", ".ogg", ".m4a", ".npy", ".npz"}) and not SILENCE.fullmatch(name):
+            if (
+                (inner.parts[0] == "logs" or inner.suffix.lower() in MEDIA_SUFFIXES)
+                and not SILENCE.fullmatch(name)
+                and name not in SMOKE_FIXTURES
+            ):
                 raise ValueError(f"Unexpected audio or dataset file: {name}")
             if name in files:
                 raise ValueError(f"Duplicate archive member: {name}")
             files.add(name)
-        if REQUIRED - files:
-            raise ValueError(f"Missing source files: {', '.join(sorted(REQUIRED - files))}")
+        missing = (REQUIRED | SMOKE_FIXTURES) - files
+        if missing:
+            raise ValueError(f"Missing source files: {', '.join(sorted(missing))}")
         if damaged := bundle.testzip():
             raise ValueError(f"Damaged archive member: {damaged}")
 

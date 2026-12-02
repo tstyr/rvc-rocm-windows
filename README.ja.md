@@ -4,6 +4,10 @@
 
 AMD Radeon RX 7600を使い、Windowsネイティブ環境でRVCの学習と推論を行うApplioの非公式フォークです。AMD TheRock版PyTorchを使い、RVC v2モデルとFAISSインデックスを出力します。
 
+## AMD GPUの動作報告を募集しています
+
+現在は実験的なα版です。RX 7600以外のAMD GPUや、別のPC・Windows環境でのRX 7600の報告を募集しています。成功例に加え、インストールや学習に失敗した場合も歓迎します。検証は任意です。プログラミングの知識や長時間の学習は不要で、試した項目だけをGitHub Issueで報告できます。 [AMD GPUの動作を報告](https://github.com/tstyr/rvc-rocm-windows/issues/new?template=gpu-compatibility.yml) · [診断と短時間テスト](docs/community-testing.md#日本語)
+
 ## 検証環境
 
 | 項目 | 実機で確認した構成 |

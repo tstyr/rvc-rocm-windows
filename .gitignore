@@ -47,6 +47,8 @@ assets/config.json
 # Applio's bundled synthetic silence fixtures are used when Include mutes is enabled.
 !/logs/mute*/**/mute*.wav
 !/logs/mute*/**/mute*.npy
+!/tests/fixtures/community-smoke/held-out.wav
+!/tests/fixtures/community-smoke/train/0[1-4].wav
 /rvc/models/
 env*/
 .env*/
