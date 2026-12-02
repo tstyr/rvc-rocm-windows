@@ -39,20 +39,20 @@ class _TolerantPickle:
     loads = staticmethod(lambda s, **kw: _TolerantUnpickler(io.BytesIO(s), **kw).load())
 
 
-def _load_checkpoint(path):
-    """Load a checkpoint, tolerating legacy pickles and old torch versions.
-
-    Trusted local file: fall back to unrestricted, then tolerant, unpickling
-    when the safe loader rejects custom/missing globals.
-    """
+def _load_checkpoint(path, *, trusted_legacy_pickle=False):
+    """Use restricted loading unless a trusted legacy file was requested."""
     try:
-        try:
-            return torch.load(path, map_location="cpu", weights_only=True)
-        except TypeError:
-            # torch without the weights_only flag.
+        return torch.load(path, map_location="cpu", weights_only=True)
+    except TypeError:
+        if trusted_legacy_pickle:
             return torch.load(path, map_location="cpu")
-        except Exception:
-            return torch.load(path, map_location="cpu", weights_only=False)
+        raise
+    except Exception:
+        if not trusted_legacy_pickle:
+            raise
+
+    try:
+        return torch.load(path, map_location="cpu", weights_only=False)
     except Exception:
         return torch.load(
             path,
@@ -62,13 +62,15 @@ def _load_checkpoint(path):
         )
 
 
-def model_information(path):
+def model_information(path, *, trusted_legacy_pickle=False):
     try:
-        model_data = _load_checkpoint(path)
+        model_data = _load_checkpoint(
+            path, trusted_legacy_pickle=trusted_legacy_pickle
+        )
     except Exception as e:
         raise RuntimeError(
-            f"Could not read checkpoint '{path}' (file may be corrupted or not "
-            f"an RVC checkpoint): {e}"
+            f"Could not read checkpoint '{path}' (safe inspection may reject legacy "
+            f"or invalid RVC checkpoints): {e}"
         ) from e
 
     if not isinstance(model_data, dict):
@@ -120,6 +122,11 @@ if __name__ == "__main__":
     parser.add_argument(
         "--pth-path", dest="opt_pth", default=None, help="Path to the model .pth file"
     )
+    parser.add_argument(
+        "--trusted-legacy-pickle",
+        action="store_true",
+        help="Allow unrestricted loading of a legacy checkpoint you created or verified",
+    )
     args = parser.parse_args()
 
     pth = args.pth_path or args.opt_pth
@@ -127,4 +134,4 @@ if __name__ == "__main__":
         print("Error: No pth path provided.")
         sys.exit(1)
 
-    print(model_information(pth))
+    print(model_information(pth, trusted_legacy_pickle=args.trusted_legacy_pickle))
