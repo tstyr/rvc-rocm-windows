@@ -1,0 +1,62 @@
+name: Bug report / 不具合報告
+description: Report a reproducible problem with the Windows ROCm build
+body:
+  - type: markdown
+    attributes:
+      value: |
+        日本語・英語どちらでも報告できます。認証情報やセキュリティ上の問題は公開せず、SECURITY.md の手順を利用してください。
+        Reports can be written in English or Japanese. Follow SECURITY.md for private vulnerability reports.
+  - type: input
+    id: version
+    attributes:
+      label: Release or commit
+    validations:
+      required: true
+  - type: dropdown
+    id: stage
+    attributes:
+      label: Failing stage / 失敗した工程
+      options:
+        - Install or repair
+        - Launch or GPU diagnostics
+        - Dataset preparation or feature extraction
+        - Training, pause, or resume
+        - PTH or INDEX export
+        - Inference
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Include the Windows build, GPU and VRAM, AMD driver, Python, PyTorch, and ROCm versions.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Include the command or UI steps and relevant settings (sample rate, precision, batch size, or index rate).
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Expected and actual behavior / 期待した動作と実際の動作
+      description: Include any error message and whether you can reproduce it with a new experiment.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant diagnostic output
+      description: Share the relevant lines from the install, diagnostic, or training log. Remove private paths, usernames, URLs, and credentials.
+      render: text
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Public report / 公開内容の確認
+      options:
+        - label: I removed secrets and personal information and left out private recordings and model files.
+          required: true

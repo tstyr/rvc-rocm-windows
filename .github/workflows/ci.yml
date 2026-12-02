@@ -1,0 +1,59 @@
+name: Windows checks (no GPU)
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+          architecture: x64
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: '0.11.2'
+          enable-cache: false
+      - name: Syntax and static checks
+        run: |
+          python -m compileall -q app.py core.py assets rvc scripts tabs tests
+          uvx ruff@0.15.2 check --select E9,F63,F7,F82 app.py core.py rvc/lib/amd_runtime.py rvc/lib/tools/dataset_builder.py rvc/lib/tools/local_vocals.py rvc/lib/tools/prerequisites_download.py rvc/train tabs/train scripts tests
+      - name: Unit tests and Windows launchers
+        run: |
+          python -m unittest discover -s tests -v
+          ./tests/windows-smoke.ps1
+      - name: Resolve pinned Windows dependencies (without installing or using ROCm)
+        run: >-
+          uv pip compile --python-version 3.12 --python-platform x86_64-pc-windows-msvc
+          --index https://nightly.repo.amd.com/rocm/whl-next/ --index-strategy unsafe-first-match
+          requirements-rocm.txt requirements-amd.txt --output-file resolved-ci.txt
+
+  source-zip:
+    needs: checks
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Build and check the source ZIP
+        shell: pwsh
+        run: |
+          $version = if ($env:GITHUB_REF_TYPE -eq 'tag') { $env:GITHUB_REF_NAME } else { 'v0.1.0-alpha.1' }
+          python scripts/package_release.py --version $version
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: windows-source-zip
+          path: dist/*.zip*
+          if-no-files-found: error

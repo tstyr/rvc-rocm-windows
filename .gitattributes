@@ -1,0 +1,19 @@
+* text=auto
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+*.sh text eol=lf
+*.wav binary
+*.npy binary
+*.ttf binary
+*.ico binary
+
+/assets/*.ipynb export-ignore
+/assets/zluda export-ignore
+/rvc/models export-ignore
+/logs/reference export-ignore
+/docker-compose.yaml export-ignore
+/Dockerfile* export-ignore
+/Makefile export-ignore
+/run-applio.* export-ignore
+/run-install.* export-ignore
+/run-updater.bat export-ignore
