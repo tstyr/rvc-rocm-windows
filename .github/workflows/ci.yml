@@ -27,10 +27,10 @@ jobs:
         run: |
           python -m compileall -q app.py core.py assets rvc scripts tabs tests
           uvx ruff@0.15.2 check --select E9,F63,F7,F82 app.py core.py rvc/lib/amd_runtime.py rvc/lib/tools/dataset_builder.py rvc/lib/tools/local_vocals.py rvc/lib/tools/prerequisites_download.py rvc/train tabs/train scripts tests
-      - name: Unit tests and Windows launchers
-        run: |
-          python -m unittest discover -s tests -v
-          ./tests/windows-smoke.ps1
+      - name: Unit tests
+        run: python -m unittest discover -s tests -v
+      - name: Windows launcher smoke tests
+        run: pwsh -NoLogo -NoProfile -File ./tests/windows-smoke.ps1
       - name: Resolve pinned Windows dependencies (without installing or using ROCm)
         run: >-
           uv pip compile --python-version 3.12 --python-platform x86_64-pc-windows-msvc
