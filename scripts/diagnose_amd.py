@@ -2,9 +2,12 @@
 
 import argparse
 import json
+import platform
+import re
 import sys
 from contextlib import nullcontext
 from copy import deepcopy
+from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 
 from rvc.lib.amd_runtime import configure_miopen, rx7600_device
@@ -84,11 +87,45 @@ def optimizer_step(device, mixed):
     return [change.cpu() for change in changes]
 
 
+def experimental_device(index, devices):
+    if sys.platform != "win32" or not torch.version.hip:
+        raise RuntimeError("Windows ROCm PyTorch is required.")
+    if not 0 <= index < len(devices):
+        raise RuntimeError("The experimental GPU index is not visible to ROCm.")
+    arch = devices[index]["arch"].partition(":")[0]
+    if not re.fullmatch(r"gfx[0-9a-f]+", arch):
+        raise RuntimeError("The experimental GPU architecture could not be identified.")
+    try:
+        rocm = version("rocm")
+        matching = (
+            version(f"rocm-sdk-device-{arch}") == rocm
+            and str(torch.__version__) == version(f"amd-torch-device-{arch}")
+            and str(torch.__version__).partition("+rocm")[2] == rocm
+        )
+    except PackageNotFoundError:
+        matching = False
+    if not matching:
+        raise RuntimeError("The matching TheRock device packages are not installed for this GPU.")
+    return torch.device("cuda", index)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--report", type=Path)
+    parser.add_argument("--experimental-device", type=int, metavar="INDEX",
+                        help="diagnose one visible GPU in FP32 with matching TheRock device packages")
     args = parser.parse_args()
-    report = {"torch": torch.__version__, "hip": torch.version.hip, "checks": {}, "pass": False}
+    report = {
+        "python": platform.python_version(),
+        "torch": torch.__version__,
+        "hip": torch.version.hip,
+        "checks": {},
+        "pass": False,
+    }
+    try:
+        report["rocm"] = version("rocm")
+    except PackageNotFoundError:
+        pass
     checks = report["checks"]
     if args.report:
         args.report.parent.mkdir(parents=True, exist_ok=True)
@@ -114,7 +151,12 @@ def main():
                     "index": index, "name": gpu.name, "arch": gpu.gcnArchName,
                     "vram_bytes": gpu.total_memory,
                 })
-        device = rx7600_device()
+        experimental = args.experimental_device is not None
+        if experimental:
+            print("Experimental GPU diagnostics only. No RVC training is enabled.", flush=True)
+            device = experimental_device(args.experimental_device, report["visible_devices"])
+        else:
+            device = rx7600_device()
         torch.cuda.set_device(device)
         properties = torch.cuda.get_device_properties(device)
         report.update(
@@ -142,7 +184,7 @@ def main():
         }
         for name, (operation, inputs) in operations.items():
             reference = exercise(operation, inputs, "cpu", "fp32")
-            for precision in ("fp32", "fp16", "amp"):
+            for precision in (("fp32",) if experimental else ("fp32", "fp16", "amp")):
                 label = f"{name}/{precision}"
                 record(label)
                 try:
@@ -166,6 +208,8 @@ def main():
             ("adamw/fp32", lambda: torch.testing.assert_close(optimizer_step(device, False), optimizer_step("cpu", False), atol=1e-6, rtol=0.002)),
             ("adamw/amp", lambda: torch.testing.assert_close(optimizer_step(device, True), optimizer_step("cpu", False), atol=0.0001, rtol=0.03)),
         ):
+            if experimental and name == "adamw/amp":
+                continue
             record(name)
             try:
                 function()
