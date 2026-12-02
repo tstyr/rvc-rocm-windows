@@ -25,7 +25,7 @@ function Get-PublicValue($Value, [string]$Pattern) {
 }
 
 function Get-PublicNumber($Value) {
-    if ($Value -is [int] -or $Value -is [long] -or
+    if ($Value -is [int] -or $Value -is [long] -or $Value -is [decimal] -or
         ($Value -is [double] -and -not ([double]::IsNaN($Value) -or [double]::IsInfinity($Value)))) {
         return $Value
     }
@@ -198,6 +198,6 @@ if (-not $InventoryOnly) {
 }
 
 $output = Join-Path $work 'community-report.json'
-$report | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath $output -Encoding UTF8
+[IO.File]::WriteAllText($output, (($report | ConvertTo-Json -Depth 8) + [Environment]::NewLine))
 Write-Host ("Saved {0}/community-report.json. Review it before sharing." -f $relative)
 exit $exitCode

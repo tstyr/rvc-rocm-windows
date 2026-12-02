@@ -10,7 +10,7 @@ This alpha has been tested by the maintainer on one Windows 11 PC with a Radeon 
 
 The public-facing JSON contains the hardware and runtime fields, individual diagnostic outcomes, and error categories. The raw logs and diagnostics in the same run folder may contain personal paths or other private information. Share only the reviewed JSON and relevant redacted excerpts. Leave out usernames, real names, paths, audio, model files, and tokens. The tool saves reports locally.
 
-The smoke test uses already installed model files, an isolated run directory, and a unique output name. It checks that G and D weights and AdamW steps advanced, verifies finite losses and weights, reads and queries the FAISS INDEX, and converts the separate held-out clip using both exports. It records training steps per second and PyTorch's peak reserved VRAM. The PTH and INDEX are in `output/`. The converted WAV is in the run directory. GPU diagnostics have a 3-minute limit, and the remaining smoke test has a 7-minute limit. A failure or timeout is reported without an automatic retry. Checkpoint resume and long-run stability require separate tests.
+The smoke test uses already installed model files, an isolated run directory, and a unique output name. Allow about 2 GB of extra disk space for checkpoints and outputs. It checks that G and D weights and AdamW steps advanced, verifies finite losses and weights, reads and queries the FAISS INDEX, and converts the separate held-out clip using both exports. It records training steps per second and PyTorch's peak reserved VRAM. The PTH and INDEX are in `output/`. The checkpoints and converted WAV are in the run directory. GPU diagnostics have a 3-minute limit, and the remaining smoke test has a 7-minute limit. A failure or timeout is reported without an automatic retry. Checkpoint resume and long-run stability require separate tests.
 
 ## Experimental diagnostics for another GPU
 
@@ -32,6 +32,6 @@ The index is the ROCm-visible GPU index, which may differ from Task Manager. The
 
 共有用JSONは、構成、診断結果、エラーの種類をローカルに保存します。同じフォルダの生ログや診断の内部ファイルにはパスが含まれることがあります。JSONを見直し、補足のエラー文からも個人情報、絶対パス、トークンを除いてください。学習音声・モデルの添付は不要です。
 
-短時間テストではG/Dの重みとAdamWの更新、損失と重みの有限性、PTHとFAISS INDEX、学習外音声の変換を確認します。速度とPyTorchのピーク予約VRAMを記録します。GPU診断の上限は3分、残りの工程は7分で、失敗時の自動再試行はありません。PTHとINDEXは `output/`、変換WAVとローカルログは実行ごとのフォルダに保存します。学習再開や長時間の安定性は個別に検証してください。
+短時間テストではG/Dの重みとAdamWの更新、損失と重みの有限性、PTHとFAISS INDEX、学習外音声の変換を確認します。速度とPyTorchのピーク予約VRAMを記録します。GPU診断の上限は3分、残りの工程は7分で、失敗時の自動再試行はありません。PTHとINDEXは `output/`、チェックポイント・変換WAV・ログは実行ごとのフォルダに保存します。空き容量を約2 GB用意してください。学習再開や長時間の安定性は個別に検証してください。
 
 他のGPUでは、対象カード用の独立したWindows ROCm環境がある場合に限り、[実験的なFP32診断](#experimental-diagnostics-for-another-gpu)を実行できます。対象アーキテクチャのパッケージがない場合は、演算を開始する前に終了します。ドライバーやレジストリの設定変更は不要です。
